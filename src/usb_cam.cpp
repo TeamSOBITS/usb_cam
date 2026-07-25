@@ -301,7 +301,12 @@ void UsbCam::init_mmap()
   }
 
   if (req.count < m_number_of_buffers) {
-    throw std::overflow_error("Insufficient buffer memory on device");
+    if (req.count < 2) {
+      throw std::overflow_error("Insufficient buffer memory on device");
+    }
+    std::cerr << "Driver granted only " << req.count << " of " << m_number_of_buffers <<
+      " requested buffers" << std::endl;
+    m_number_of_buffers = req.count;
   }
 
   if (!m_buffers) {
@@ -524,6 +529,15 @@ void UsbCam::configure(
   m_image.set_bytes_per_line();
   m_image.set_size_in_bytes();
   m_framerate = set_frame_rate(parameters);
+
+  if (parameters.buffer_count < 2 || parameters.buffer_count > VIDEO_MAX_FRAME) {
+    throw std::invalid_argument(
+            "buffer_count must be between 2 and " + std::to_string(VIDEO_MAX_FRAME));
+  }
+  if (static_cast<unsigned int>(parameters.buffer_count) != m_number_of_buffers) {
+    m_number_of_buffers = parameters.buffer_count;
+    m_buffers.reset(new usb_cam::utils::buffer[m_number_of_buffers]);
+  }
 
   init_device();
 }

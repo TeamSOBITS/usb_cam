@@ -122,6 +122,8 @@ typedef struct parameters_t
   bool autofocus;
   // When true, UsbCamNode will not validate the device exists in available V4L2 devices
   bool skip_device_check;
+  // Number of V4L2 buffers to request from the driver (mmap/userptr ring depth)
+  int buffer_count;
 
   parameters_t()
 // *INDENT-OFF*
@@ -146,7 +148,8 @@ typedef struct parameters_t
     auto_white_balance(true),
     autoexposure(true),
     autofocus(false),
-    skip_device_check(false)
+    skip_device_check(false),
+    buffer_count(4)
   {
   }
 // *INDENT-ON*
